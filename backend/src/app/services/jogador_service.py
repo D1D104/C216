@@ -52,6 +52,11 @@ class JogadorService:
 
     def excluir(self, jogador_id: int) -> None:
         jogador = self._buscar(jogador_id)
+        if self._repository.possui_escalacao(jogador_id):
+            raise ConflitoError(
+                "Jogador já escalado em partidas não pode ser excluído; "
+                "altere o status dele"
+            )
         self._repository.excluir(jogador)
 
     def _buscar(self, jogador_id: int) -> Jogador:

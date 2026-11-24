@@ -3,19 +3,22 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Response, status
 
 from app.models.enums import Competicao, StatusPartida
+from app.schemas.escalacao import EscalacaoRead, EscalacaoUpdate
 from app.schemas.partidas import (
     PartidaCreate,
     PartidaRead,
     PartidaUpdate,
     ResultadoCreate,
 )
-from app.services.dependencies import get_partida_service
+from app.services.dependencies import get_escalacao_service, get_partida_service
+from app.services.escalacao_service import EscalacaoService
 from app.services.partida_service import PartidaService
 
 router = APIRouter(prefix="/partidas", tags=["partidas"])
 
 Service = Annotated[PartidaService, Depends(get_partida_service)]
 PartidaId = Annotated[int, Path(gt=0)]
+EscalacaoServiceDep = Annotated[EscalacaoService, Depends(get_escalacao_service)]
 
 
 @router.get("", response_model=list[PartidaRead])
@@ -55,3 +58,17 @@ def registrar_resultado(
     partida_id: PartidaId, resultado: ResultadoCreate, service: Service
 ) -> PartidaRead:
     return service.registrar_resultado(partida_id, resultado)
+
+
+@router.get("/{partida_id}/escalacao", response_model=EscalacaoRead)
+def obter_escalacao(
+    partida_id: PartidaId, escalacao: EscalacaoServiceDep
+) -> EscalacaoRead:
+    return escalacao.obter(partida_id)
+
+
+@router.put("/{partida_id}/escalacao", response_model=EscalacaoRead)
+def definir_escalacao(
+    partida_id: PartidaId, dados: EscalacaoUpdate, escalacao: EscalacaoServiceDep
+) -> EscalacaoRead:
+    return escalacao.definir(partida_id, dados)

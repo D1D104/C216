@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.enums import Competicao, StatusPartida
-from app.models.partida import Partida
+from app.models.partida import Escalacao, Partida
 
 
 class PartidaRepository:
@@ -47,6 +47,14 @@ class PartidaRepository:
     def atualizar(self, partida: Partida, dados: dict[str, Any]) -> Partida:
         for campo, valor in dados.items():
             setattr(partida, campo, valor)
+        self._session.commit()
+        self._session.refresh(partida)
+        return partida
+
+    def definir_escalacao(self, partida: Partida, jogador_ids: list[int]) -> Partida:
+        partida.escalacao = [
+            Escalacao(jogador_id=jogador_id) for jogador_id in jogador_ids
+        ]
         self._session.commit()
         self._session.refresh(partida)
         return partida

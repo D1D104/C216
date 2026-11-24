@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models.enums import Posicao, StatusJogador
 from app.models.jogador import Jogador
+from app.models.partida import Escalacao
 
 
 class JogadorRepository:
@@ -29,6 +30,16 @@ class JogadorRepository:
     def obter_por_numero(self, numero_camisa: int) -> Jogador | None:
         consulta = select(Jogador).where(Jogador.numero_camisa == numero_camisa)
         return self._session.scalar(consulta)
+
+    def listar_por_ids(self, ids: list[int]) -> list[Jogador]:
+        consulta = select(Jogador).where(Jogador.id.in_(ids))
+        return list(self._session.scalars(consulta))
+
+    def possui_escalacao(self, jogador_id: int) -> bool:
+        consulta = select(Escalacao.jogador_id).where(
+            Escalacao.jogador_id == jogador_id
+        )
+        return self._session.scalar(consulta.limit(1)) is not None
 
     def criar(self, dados: dict[str, Any]) -> Jogador:
         jogador = Jogador(**dados)

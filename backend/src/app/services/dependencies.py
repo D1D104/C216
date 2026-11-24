@@ -8,6 +8,7 @@ from app.repositories.dependencies import (
 )
 from app.repositories.jogador_repository import JogadorRepository
 from app.repositories.partida_repository import PartidaRepository
+from app.services.escalacao_service import EscalacaoService
 from app.services.jogador_service import JogadorService
 from app.services.partida_service import PartidaService
 
@@ -21,3 +22,9 @@ def get_jogador_service(repository: JogadorRepositoryDep) -> JogadorService:
 
 def get_partida_service(repository: PartidaRepositoryDep) -> PartidaService:
     return PartidaService(repository)
+
+
+def get_escalacao_service(
+    partidas: PartidaRepositoryDep, jogadores: JogadorRepositoryDep
+) -> EscalacaoService:
+    return EscalacaoService(partidas, jogadores)
