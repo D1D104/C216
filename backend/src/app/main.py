@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health
+from app.api.errors import tratar_erro_de_dominio
+from app.api.routes import health, jogadores
 from app.config import get_cors_origins
+from app.services.exceptions import ErroDeDominio
 
 
 def create_app(cors_origins: list[str] | None = None) -> FastAPI:
@@ -18,6 +20,8 @@ def create_app(cors_origins: list[str] | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
     )
     application.include_router(health.router)
+    application.add_exception_handler(ErroDeDominio, tratar_erro_de_dominio)
+    application.include_router(jogadores.router)
     return application
 
 
