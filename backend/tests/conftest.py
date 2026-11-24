@@ -13,7 +13,9 @@ from app.database.base import Base
 from app.database.session import get_session
 from app.main import create_app
 from app.repositories.jogador_repository import JogadorRepository
+from app.repositories.partida_repository import PartidaRepository
 from app.services.jogador_service import JogadorService
+from app.services.partida_service import PartidaService
 
 
 @pytest.fixture
@@ -73,3 +75,22 @@ def dados_jogador() -> Callable[..., dict[str, Any]]:
 @pytest.fixture
 def jogador_service(db_session: Session) -> JogadorService:
     return JogadorService(JogadorRepository(db_session), agora=lambda: AGORA)
+
+
+@pytest.fixture
+def dados_partida() -> Callable[..., dict[str, Any]]:
+    def criar(**campos: Any) -> dict[str, Any]:
+        dados = {
+            "adversario": "Athletic Club",
+            "data_hora": "2026-11-20T16:00:00",
+            "mando": "casa",
+            "competicao": "campeonato_mineiro",
+        }
+        return {**dados, **campos}
+
+    return criar
+
+
+@pytest.fixture
+def partida_service(db_session: Session) -> PartidaService:
+    return PartidaService(PartidaRepository(db_session), agora=lambda: AGORA)
