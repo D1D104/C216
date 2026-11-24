@@ -14,6 +14,8 @@ from app.database.session import get_session
 from app.main import create_app
 from app.repositories.jogador_repository import JogadorRepository
 from app.repositories.partida_repository import PartidaRepository
+from app.schemas.jogadores import JogadorCreate
+from app.services.escalacao_service import EscalacaoService
 from app.services.jogador_service import JogadorService
 from app.services.partida_service import PartidaService
 
@@ -94,3 +96,33 @@ def dados_partida() -> Callable[..., dict[str, Any]]:
 @pytest.fixture
 def partida_service(db_session: Session) -> PartidaService:
     return PartidaService(PartidaRepository(db_session), agora=lambda: AGORA)
+
+
+@pytest.fixture
+def escalacao_service(db_session: Session) -> EscalacaoService:
+    return EscalacaoService(
+        PartidaRepository(db_session), JogadorRepository(db_session)
+    )
+
+
+@pytest.fixture
+def elenco(jogador_service, dados_jogador) -> dict[str, list[int]]:
+    """11 titulares (1 goleiro), dois reservas e um lesionado."""
+
+    def criar(numero: int, posicao: str, status: str = "disponivel") -> int:
+        dados = dados_jogador(
+            nome=f"Jogador {numero}",
+            numero_camisa=numero,
+            posicao=posicao,
+            status=status,
+        )
+        return jogador_service.criar(JogadorCreate(**dados)).id
+
+    linha = ["zagueiro"] * 4 + ["volante"] * 2 + ["meia"] * 2 + ["atacante"] * 2
+    return {
+        "titulares": [criar(1, "goleiro")]
+        + [criar(numero, posicao) for numero, posicao in enumerate(linha, start=2)],
+        "goleiro_reserva": [criar(12, "goleiro")],
+        "meia_reserva": [criar(13, "meia")],
+        "lesionado": [criar(20, "atacante", "lesionado")],
+    }
