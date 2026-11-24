@@ -1,4 +1,7 @@
-.PHONY: help env install test lint format format-check check run db-upgrade db-migration db-current
+.PHONY: help env install test lint format format-check check run db-upgrade db-migration db-current db-up db-down
+
+-include .env
+export DATABASE_URL CORS_ORIGINS
 
 BACKEND_DIR := backend
 POETRY := cd $(BACKEND_DIR) && poetry
@@ -15,9 +18,17 @@ help:
 	@echo "make db-upgrade          - aplica as migracoes"
 	@echo "make db-migration msg=.. - gera uma migracao"
 	@echo "make db-current          - mostra a revisao atual do banco"
+	@echo "make db-up               - sobe so o PostgreSQL no Docker"
+	@echo "make db-down             - para o PostgreSQL"
+
+ifeq ($(OS),Windows_NT)
+CRIAR_ENV := if not exist .env copy .env.example .env
+else
+CRIAR_ENV := test -f .env || cp .env.example .env
+endif
 
 env:
-	@test -f .env || (cp .env.example .env && echo ".env criado")
+	@$(CRIAR_ENV)
 
 install:
 	$(POETRY) install
@@ -29,6 +40,7 @@ lint:
 	$(POETRY) run ruff check .
 
 format:
+	$(POETRY) run ruff check --select I --fix .
 	$(POETRY) run ruff format .
 
 format-check:
@@ -47,3 +59,9 @@ db-migration:
 
 db-current:
 	$(POETRY) run alembic current
+
+db-up: env
+	docker compose up -d db
+
+db-down:
+	docker compose down
