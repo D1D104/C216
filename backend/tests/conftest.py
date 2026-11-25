@@ -9,6 +9,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401
+from app.config import DEFAULT_CORS_ORIGINS
 from app.database.base import Base
 from app.database.session import get_session
 from app.main import create_app
@@ -39,7 +40,7 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
 
 @pytest.fixture
 def client(db_engine: Engine) -> Iterator[TestClient]:
-    application = create_app()
+    application = create_app(cors_origins=list(DEFAULT_CORS_ORIGINS))
 
     def override_session() -> Iterator[Session]:
         with Session(db_engine) as session:
