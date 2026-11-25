@@ -1,4 +1,4 @@
-.PHONY: help env install test lint format format-check check run db-upgrade db-migration db-current db-up db-down
+.PHONY: help env install test lint format format-check check run db-upgrade db-migration db-current db-up db-down docker-up docker-down docker-logs
 
 -include .env
 export DATABASE_URL CORS_ORIGINS
@@ -65,3 +65,12 @@ db-up: env
 
 db-down:
 	docker compose down
+
+docker-up: env
+	docker compose up -d --build
+
+docker-down:
+	docker compose down
+
+docker-logs:
+	docker compose logs -f
