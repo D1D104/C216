@@ -1,10 +1,12 @@
 import { useState } from "react";
 import Elenco from "./pages/Elenco.jsx";
 import Partidas from "./pages/Partidas.jsx";
+import Estatisticas from "./pages/Estatisticas.jsx";
 
 const ABAS = [
   { id: "elenco", nome: "Elenco", Pagina: Elenco },
   { id: "partidas", nome: "Partidas", Pagina: Partidas },
+  { id: "estatisticas", nome: "Estatísticas", Pagina: Estatisticas },
 ];
 
 export default function App() {
