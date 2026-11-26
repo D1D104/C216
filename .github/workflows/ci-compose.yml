@@ -1,0 +1,45 @@
+name: CI Compose
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compose:
+    name: Sobe frontend, backend e banco
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cria o .env a partir do exemplo
+        run: cp .env.example .env
+
+      - name: Sobe os containers
+        run: docker compose up -d --build --wait
+
+      - name: Verifica o frontend
+        run: curl --fail --silent http://localhost:5173/ | grep -q '<div id="root">'
+
+      - name: Verifica a API, o banco e o CORS
+        run: |
+          curl --fail --silent http://localhost:8000/health
+          curl --fail --silent http://localhost:8000/jogadores
+          curl --fail --silent --include -H "Origin: http://localhost:5173" http://localhost:8000/jogadores \
+            | grep -i "access-control-allow-origin: http://localhost:5173"
+
+      - name: Cadastra um jogador e confere a persistência
+        run: |
+          curl --fail --silent -X POST http://localhost:8000/jogadores \
+            -H "Content-Type: application/json" \
+            -d '{"nome":"Teste CI","posicao":"meia","numero_camisa":10,"data_nascimento":"2000-01-01","status":"disponivel"}'
+          docker compose restart backend
+          docker compose up -d --wait
+          curl --fail --silent http://localhost:8000/jogadores | grep -q "Teste CI"
+
+      - name: Mostra os logs se falhar
+        if: failure()
+        run: docker compose logs
+
+      - name: Para os containers
+        if: always()
+        run: docker compose down -v
