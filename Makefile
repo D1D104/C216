@@ -1,4 +1,4 @@
-.PHONY: help env install install-backend install-frontend test test-backend test-frontend lint lint-backend lint-frontend format format-backend format-frontend format-check format-check-backend format-check-frontend check run frontend-dev frontend-build db-up db-down db-upgrade db-migration db-current docker-up docker-down docker-logs
+.PHONY: help env install install-backend install-frontend test test-backend test-frontend test-e2e test-all playwright-install lint lint-backend lint-frontend format format-backend format-frontend format-check format-check-backend format-check-frontend check run frontend-dev frontend-build db-up db-down db-upgrade db-migration db-current docker-up docker-down docker-logs
 
 -include .env
 export DATABASE_URL CORS_ORIGINS VITE_API_URL
@@ -33,6 +33,9 @@ help:
 	@echo "make docker-up           - sobe a aplicacao completa com Docker Compose"
 	@echo "make docker-down         - para todos os containers"
 	@echo "make docker-logs         - acompanha os logs dos containers"
+	@echo "make test-e2e            - executa o teste E2E (frontend + API real)"
+	@echo "make test-all            - executa todos os testes, incluindo o E2E"
+	@echo "make playwright-install  - instala o Chromium usado no E2E"
 
 env:
 	@$(CRIAR_ENV)
@@ -52,6 +55,14 @@ test-backend:
 
 test-frontend:
 	$(NPM) test
+
+test-e2e:
+	$(NPM) run test:e2e
+
+test-all: test test-e2e
+
+playwright-install:
+	$(NPM) exec -- playwright install chromium
 
 lint: lint-backend lint-frontend
 
