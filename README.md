@@ -6,6 +6,10 @@ Projeto final de C216 - Sistemas Distribuídos (Inatel 2026.2)
 
 Sistema web pra comissão técnica do Pouso Alegre FC organizar o time na temporada. Dá pra cadastrar o elenco, agendar os jogos, montar a escalação, lançar o placar e ver as estatísticas do time.
 
+## Video
+
+[TVÍDEO PROJETO FINAL C216](https://youtu.be/Z6zqMjbVkwg)
+
 ## Funcionalidades
 
 - Cadastro de jogadores (criar, editar, excluir e listar), com filtro por posição e status
