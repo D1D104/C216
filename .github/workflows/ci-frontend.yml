@@ -1,0 +1,78 @@
+name: CI Frontend
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    name: Biome, Vitest e build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instala as dependências
+        run: npm ci
+
+      - name: Executa o lint
+        run: npm run lint
+
+      - name: Verifica a formatação
+        run: npm run format:check
+
+      - name: Executa os testes
+        run: npm test
+
+      - name: Gera o build
+        run: npm run build
+
+  e2e:
+    name: Playwright (E2E com a API real)
+    # o Playwright 1.55 não suporta o Ubuntu 26.04 (ubuntu-latest atual)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instala as dependências do backend
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip poetry
+          python -m poetry install --no-root
+
+      - name: Instala as dependências do frontend
+        run: npm ci
+
+      - name: Instala o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Executa os testes E2E
+        run: npm run test:e2e
+
+      - name: Guarda o relatório se falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: frontend/test-results
